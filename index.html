@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wheel Alignment & Geometry — Level 2 Motor Vehicle</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0f172a;color:#e2e8f0;line-height:1.6;min-height:100vh;}
+.app{max-width:920px;margin:0 auto;padding:1.5rem 1rem 5rem;}
+
+/* Header */
+.header{border-radius:14px;padding:2rem 2rem 1.5rem;margin-bottom:1.5rem;position:relative;overflow:hidden;background:#1e293b;border:1px solid #334155;}
+.header::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(234,179,8,0.15),transparent 70%);pointer-events:none;}
+.header::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#eab308,#f59e0b,#fbbf24);}
+.header h1{font-size:26px;font-weight:800;color:#fbbf24;letter-spacing:-0.5px;margin-bottom:4px;}
+.header p{font-size:13px;color:#94a3b8;}
+.header .prev-link{display:inline-block;margin-top:10px;font-size:12px;color:#64748b;background:#0f172a;border:1px solid #334155;border-radius:20px;padding:4px 12px;}
+.hbadges{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.hbadge{background:rgba(234,179,8,0.15);border:1px solid rgba(234,179,8,0.3);border-radius:20px;padding:4px 12px;font-size:11px;color:#fbbf24;font-weight:600;}
+
+/* Nav */
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem;}
+.nav-btn{padding:8px 14px;border:1px solid #334155;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;background:#1e293b;color:#94a3b8;transition:all 0.15s;letter-spacing:0.02em;}
+.nav-btn:hover{border-color:#eab308;color:#fbbf24;}
+.nav-btn.active{background:#eab308;border-color:#eab308;color:#0f172a;}
+
+/* Section */
+.section{display:none;}
+.section.active{display:block;}
+.section-title{font-size:20px;font-weight:800;color:#fbbf24;margin-bottom:6px;letter-spacing:-0.3px;}
+.section-intro{font-size:13px;color:#94a3b8;margin-bottom:1.25rem;line-height:1.7;}
+
+/* Cards */
+.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:1.25rem 1.5rem;margin-bottom:1rem;}
+.card-amber{border-color:rgba(234,179,8,0.3);background:#1e293b;}
+
+/* KO Grid */
+.ko-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;}
+.ko-card{border-radius:10px;overflow:hidden;border:1px solid #334155;}
+.ko-header{padding:9px 13px;font-size:12px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;}
+.ko-body{padding:10px 13px;background:#1e293b;}
+.ko-item{font-size:12px;color:#cbd5e1;padding:5px 0;border-bottom:1px solid #0f172a;line-height:1.5;}
+.ko-item:last-child{border-bottom:none;}
+.ko-item strong{color:#fbbf24;}
+.kh-gold{background:#92400e;color:#fef3c7;}
+.kh-teal{background:#134e4a;color:#99f6e4;}
+.kh-blue{background:#1e3a8a;color:#bfdbfe;}
+.kh-red{background:#7f1d1d;color:#fecaca;}
+
+/* Buttons */
+.btn{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.15s;letter-spacing:0.02em;}
+.btn-gold{background:#eab308;color:#0f172a;border:none;}
+.btn-gold:hover{background:#fbbf24;}
+.btn-outline{background:transparent;color:#eab308;border:1px solid #eab308;}
+.btn-outline:hover{background:rgba(234,179,8,0.1);}
+.btn-row{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap;}
+.score-txt{font-size:12px;color:#64748b;}
+
+/* Interactive Geometry Explorer */
+.geo-explorer{background:#0f172a;border-radius:12px;padding:1.25rem;border:1px solid #334155;}
+.geo-tabs{display:flex;gap:6px;margin-bottom:1rem;flex-wrap:wrap;}
+.geo-tab{padding:7px 16px;border:1px solid #334155;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;background:#1e293b;color:#94a3b8;transition:all 0.15s;}
+.geo-tab.active{background:#eab308;color:#0f172a;border-color:#eab308;}
+.geo-panel{display:none;}
+.geo-panel.active{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;align-items:start;}
+.geo-visual{background:#0f172a;border-radius:10px;padding:8px;border:1px solid #1e293b;}
+.geo-info h3{font-size:15px;font-weight:700;color:#fbbf24;margin-bottom:8px;}
+.geo-info p{font-size:12px;color:#cbd5e1;line-height:1.7;margin-bottom:8px;}
+.geo-slider-wrap{margin-top:12px;}
+.geo-slider-label{font-size:11px;color:#94a3b8;margin-bottom:4px;display:flex;justify-content:space-between;}
+.geo-slider-label span{color:#fbbf24;font-weight:700;}
+input[type=range]{width:100%;accent-color:#eab308;height:4px;cursor:pointer;}
+.geo-effects{margin-top:12px;display:flex;flex-direction:column;gap:6px;}
+.effect-pill{font-size:11px;padding:5px 10px;border-radius:6px;font-weight:600;}
+.effect-good{background:rgba(16,185,129,0.15);color:#6ee7b7;border:1px solid rgba(16,185,129,0.3);}
+.effect-warn{background:rgba(234,179,8,0.1);color:#fcd34d;border:1px solid rgba(234,179,8,0.3);}
+.effect-bad{background:rgba(239,68,68,0.1);color:#fca5a5;border:1px solid rgba(239,68,68,0.3);}
+
+/* Wheel canvas labels */
+.canvas-wrap{position:relative;}
+.canvas-wrap canvas{display:block;width:100%;height:auto;}
+
+/* Fault Finder */
+.fault-card{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:1rem 1.25rem;margin-bottom:10px;}
+.fault-scenario{font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:10px;line-height:1.5;}
+.fault-opts{display:flex;flex-direction:column;gap:7px;}
+.fault-opt{padding:9px 14px;border:1px solid #334155;border-radius:8px;font-size:12px;cursor:pointer;background:#1e293b;color:#cbd5e1;text-align:left;transition:all 0.15s;}
+.fault-opt:hover:not(:disabled){border-color:#eab308;color:#fbbf24;}
+.fault-opt.correct{background:rgba(16,185,129,0.15);border-color:#10b981;color:#6ee7b7;}
+.fault-opt.wrong{background:rgba(239,68,68,0.1);border-color:#ef4444;color:#fca5a5;}
+.fault-fb{font-size:11px;margin-top:8px;padding:7px 10px;border-radius:6px;display:none;}
+.fault-fb.show{display:block;}
+.fault-fb.good{background:rgba(16,185,129,0.1);color:#6ee7b7;}
+.fault-fb.bad{background:rgba(239,68,68,0.1);color:#fca5a5;}
+
+/* Quiz */
+.q-card{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:1.1rem 1.25rem;margin-bottom:12px;}
+.q-num{font-size:10px;font-weight:700;color:#eab308;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:5px;}
+.q-text{font-size:13px;font-weight:600;color:#e2e8f0;margin-bottom:10px;line-height:1.5;}
+.q-opts{display:flex;flex-direction:column;gap:7px;}
+.q-opt{padding:9px 14px;border:1px solid #334155;border-radius:8px;font-size:12px;cursor:pointer;background:#1e293b;color:#cbd5e1;text-align:left;transition:all 0.15s;}
+.q-opt:hover:not(:disabled){border-color:#eab308;color:#fbbf24;}
+.q-opt.correct{background:rgba(16,185,129,0.15);border-color:#10b981;color:#6ee7b7;}
+.q-opt.wrong{background:rgba(239,68,68,0.1);border-color:#ef4444;color:#fca5a5;}
+.q-fb{font-size:11px;margin-top:8px;padding:7px 10px;border-radius:6px;display:none;}
+.q-fb.show{display:block;}
+.q-fb.good{background:rgba(16,185,129,0.1);color:#6ee7b7;}
+.q-fb.bad{background:rgba(239,68,68,0.1);color:#fca5a5;}
+
+/* Progress */
+.prog-wrap{display:flex;align-items:center;gap:14px;padding:10px 0;margin-bottom:1rem;}
+.prog-score{font-size:22px;font-weight:800;color:#fbbf24;min-width:70px;}
+.prog-track{flex:1;height:6px;background:#1e293b;border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:#eab308;transition:width 0.3s;}
+
+/* True / False */
+.tf-card{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:1rem 1.25rem;margin-bottom:10px;}
+.tf-stmt{font-size:13px;color:#e2e8f0;margin-bottom:10px;line-height:1.6;}
+.tf-btns{display:flex;gap:8px;}
+.tf-btn{padding:7px 22px;border:1px solid #334155;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:#1e293b;color:#94a3b8;transition:all 0.15s;}
+.tf-btn:hover:not(:disabled){background:#1e293b;border-color:#eab308;color:#fbbf24;}
+.tf-btn.ok{background:rgba(16,185,129,0.15);border-color:#10b981;color:#6ee7b7;}
+.tf-btn.no{background:rgba(239,68,68,0.1);border-color:#ef4444;color:#fca5a5;}
+.tf-exp{font-size:11px;margin-top:8px;padding:7px 10px;border-radius:6px;display:none;}
+.tf-exp.show{display:block;}
+.tf-exp.good{background:rgba(16,185,129,0.1);color:#6ee7b7;}
+.tf-exp.bad{background:rgba(239,68,68,0.1);color:#fca5a5;}
+
+/* Reflect */
+.ref-q{font-size:13px;font-weight:600;color:#fbbf24;margin-bottom:6px;}
+.ref-area{width:100%;min-height:75px;padding:10px 13px;border:1px solid #334155;border-radius:8px;font-size:12px;color:#e2e8f0;background:#0f172a;resize:vertical;font-family:inherit;line-height:1.6;}
+.ref-area:focus{outline:none;border-color:#eab308;}
+.ref-list{display:flex;flex-direction:column;gap:1rem;}
+
+/* Summary */
+.sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem;}
+.sum-card{background:#0f172a;border-radius:10px;padding:1rem;text-align:center;border:1px solid #334155;}
+.sum-val{font-size:28px;font-weight:800;color:#fbbf24;}
+.sum-label{font-size:11px;color:#64748b;margin-top:4px;}
+.sum-msg{background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.2);border-radius:10px;padding:1rem 1.25rem;font-size:13px;color:#fcd34d;line-height:1.7;}
+
+/* Spec table */
+.spec-table{width:100%;border-collapse:collapse;font-size:12px;}
+.spec-table th{background:#0f172a;color:#94a3b8;padding:7px 10px;text-align:left;border-bottom:1px solid #334155;font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:0.06em;}
+.spec-table td{padding:8px 10px;border-bottom:1px solid #1e293b;color:#cbd5e1;vertical-align:top;}
+.spec-table tr:nth-child(even) td{background:#0f172a;}
+.spec-table tr:nth-child(odd) td{background:#1a2235;}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;}
+.tag-gold{background:rgba(234,179,8,0.2);color:#fbbf24;}
+.tag-green{background:rgba(16,185,129,0.15);color:#6ee7b7;}
+.tag-red{background:rgba(239,68,68,0.12);color:#fca5a5;}
+
+@media(max-width:600px){
+  .geo-panel.active{grid-template-columns:1fr;}
+  .sum-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <span class="prev-link">↩ Follows on from: Steering Systems</span>
+    <h1>Wheel Alignment &amp; Geometry</h1>
+    <p>Level 2 Motor Vehicle — Theory Lesson</p>
+    <div class="hbadges">
+      <span class="hbadge">Self-directed</span>
+      <span class="hbadge">6 activities</span>
+      <span class="hbadge">~60 minutes</span>
+      <span class="hbadge">Builds on Steering Systems</span>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn active" onclick="showSection('knowledge')">1. Knowledge organiser</button>
+    <button class="nav-btn" onclick="showSection('explorer')">2. Geometry explorer</button>
+    <button class="nav-btn" onclick="showSection('specs')">3. Alignment specs</button>
+    <button class="nav-btn" onclick="showSection('faults')">4. Fault finder</button>
+    <button class="nav-btn" onclick="showSection('quiz')">5. Knowledge check</button>
+    <button class="nav-btn" onclick="showSection('reflect')">6. Reflect</button>
+  </div>
+
+  <!-- ── 1. KNOWLEDGE ORGANISER ── -->
+  <div class="section active" id="section-knowledge">
+    <p class="section-title">Knowledge organiser</p>
+    <p class="section-intro">Read this before starting the activities. It builds directly on your steering systems lesson — you'll recognise some terms from last time.</p>
+    <div class="ko-grid">
+      <div class="ko-card">
+        <div class="ko-header kh-gold">The four main angles</div>
+        <div class="ko-body">
+          <div class="ko-item"><strong>Camber</strong> — tilt of the wheel viewed from the front. Zero = vertical. Negative = top leans inward. Positive = top leans outward.</div>
+          <div class="ko-item"><strong>Castor</strong> — tilt of the steering axis viewed from the side. Positive castor = axis tilts rearward. Creates self-centring and straight-line stability.</div>
+          <div class="ko-item"><strong>Toe</strong> — direction of tyres viewed from above. Toe-in = fronts point toward each other. Toe-out = fronts point away.</div>
+          <div class="ko-item"><strong>King pin inclination (KPI)</strong> — inward tilt of the steering axis viewed from the front. Works with camber to reduce scrub radius.</div>
+        </div>
+      </div>
+      <div class="ko-card">
+        <div class="ko-header kh-teal">Key geometry terms</div>
+        <div class="ko-body">
+          <div class="ko-item"><strong>Scrub radius</strong> — distance between the tyre contact patch centre and the point where the steering axis meets the road. Zero/negative scrub improves stability under braking.</div>
+          <div class="ko-item"><strong>Ackermann angle</strong> — geometry that causes the inner wheel to turn more sharply than outer during a corner, preventing tyre scrub.</div>
+          <div class="ko-item"><strong>Thrust angle</strong> — angle between the vehicle centreline and the rear axle thrust line. Should be as close to zero as possible.</div>
+          <div class="ko-item"><strong>Setback</strong> — when one wheel on an axle is further back than the other. Can indicate accident damage.</div>
+        </div>
+      </div>
+      <div class="ko-card">
+        <div class="ko-header kh-blue">Effects on tyre wear</div>
+        <div class="ko-body">
+          <div class="ko-item"><strong>Excessive toe-in/out</strong> → feathering wear across the tread (saw-tooth pattern)</div>
+          <div class="ko-item"><strong>Excessive positive camber</strong> → outer edge wear</div>
+          <div class="ko-item"><strong>Excessive negative camber</strong> → inner edge wear</div>
+          <div class="ko-item"><strong>Correct alignment</strong> → even wear across full tread width</div>
+          <div class="ko-item"><strong>Under-inflation</strong> → both edges worn, centre fine</div>
+          <div class="ko-item"><strong>Over-inflation</strong> → centre worn, edges fine</div>
+        </div>
+      </div>
+      <div class="ko-card">
+        <div class="ko-header kh-red">Faults, causes &amp; checks</div>
+        <div class="ko-body">
+          <div class="ko-item"><strong>Pulling to one side</strong> — unequal castor, unequal camber, or uneven tyre pressures</div>
+          <div class="ko-item"><strong>Steering wander</strong> — excessive castor difference side to side or worn steering components</div>
+          <div class="ko-item"><strong>Heavy steering</strong> — incorrect KPI or excessive positive castor</div>
+          <div class="ko-item"><strong>Tyre squeal on corners</strong> — excessive toe-out or too much negative camber</div>
+          <div class="ko-item"><strong>Alignment check triggers</strong> — new tyres, accident damage, uneven wear, handling complaints, suspension work</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-amber" style="margin-top:1rem;">
+      <p style="font-size:12px;color:#fcd34d;font-weight:600;margin-bottom:6px;">🔗 Link to last lesson — Steering Systems</p>
+      <p style="font-size:12px;color:#94a3b8;line-height:1.7;">Castor and toe were introduced in your steering systems lesson. This lesson digs deeper into how these angles are measured, what happens when they are incorrect, and how a full wheel alignment check is carried out.</p>
+    </div>
+    <div style="margin-top:1rem;text-align:right;">
+      <button class="btn btn-gold" onclick="showSection('explorer')">Next: geometry explorer →</button>
+    </div>
+  </div>
+
+  <!-- ── 2. GEOMETRY EXPLORER ── -->
+  <div class="section" id="section-explorer">
+    <p class="section-title">Geometry explorer</p>
+    <p class="section-intro">Use the sliders below to adjust each alignment angle and see how it affects the wheel. Read the effects panel on the right as you move the sliders.</p>
+    <div class="geo-explorer">
+      <div class="geo-tabs">
+        <button class="geo-tab active" onclick="switchGeo('camber')">Camber</button>
+        <button class="geo-tab" onclick="switchGeo('castor')">Castor</button>
+        <button class="geo-tab" onclick="switchGeo('toe')">Toe</button>
+        <button class="geo-tab" onclick="switchGeo('kpi')">KPI</button>
+      </div>
+
+      <!-- CAMBER -->
+      <div class="geo-panel active" id="geo-camber">
+        <div class="geo-visual">
+          <canvas id="camberCanvas" width="240" height="260"></canvas>
+        </div>
+        <div class="geo-info">
+          <h3>Camber angle</h3>
+          <p>Camber is the inward or outward tilt of the wheel when viewed from the front of the vehicle. Measured in degrees from vertical.</p>
+          <div class="geo-slider-wrap">
+            <div class="geo-slider-label">Camber angle <span id="camberVal">0.0°</span></div>
+            <input type="range" min="-5" max="5" value="0" step="0.5" id="camberSlider" oninput="updateCamber(this.value)">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-top:2px;"><span>–5° Neg.</span><span>0° (vertical)</span><span>+5° Pos.</span></div>
+          </div>
+          <div class="geo-effects" id="camberEffects">
+            <div class="effect-pill effect-good">Even tyre wear across full tread</div>
+            <div class="effect-pill effect-good">Stable straight-line handling</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CASTOR -->
+      <div class="geo-panel" id="geo-castor">
+        <div class="geo-visual">
+          <canvas id="castorCanvas" width="240" height="260"></canvas>
+        </div>
+        <div class="geo-info">
+          <h3>Castor angle</h3>
+          <p>Castor is the forward or rearward tilt of the steering axis when viewed from the side. Positive castor tilts the axis rearward — like a shopping trolley wheel.</p>
+          <div class="geo-slider-wrap">
+            <div class="geo-slider-label">Castor angle <span id="castorVal">3.0°</span></div>
+            <input type="range" min="-2" max="8" value="3" step="0.5" id="castorSlider" oninput="updateCastor(this.value)">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-top:2px;"><span>–2° Neg.</span><span>0°</span><span>+8° Pos.</span></div>
+          </div>
+          <div class="geo-effects" id="castorEffects">
+            <div class="effect-pill effect-good">Good straight-line stability</div>
+            <div class="effect-pill effect-good">Steering self-centres after corners</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOE -->
+      <div class="geo-panel" id="geo-toe">
+        <div class="geo-visual">
+          <canvas id="toeCanvas" width="240" height="260"></canvas>
+        </div>
+        <div class="geo-info">
+          <h3>Toe angle</h3>
+          <p>Toe is the direction the tyres point when viewed from above. Measured in degrees or millimetres. Most vehicles run a small amount of toe-in on the front axle.</p>
+          <div class="geo-slider-wrap">
+            <div class="geo-slider-label">Toe setting <span id="toeVal">0.0°</span></div>
+            <input type="range" min="-4" max="4" value="0" step="0.5" id="toeSlider" oninput="updateToe(this.value)">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-top:2px;"><span>–4° Toe-out</span><span>0°</span><span>+4° Toe-in</span></div>
+          </div>
+          <div class="geo-effects" id="toeEffects">
+            <div class="effect-pill effect-good">Even tyre wear</div>
+            <div class="effect-pill effect-good">Predictable straight-line tracking</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI -->
+      <div class="geo-panel" id="geo-kpi">
+        <div class="geo-visual">
+          <canvas id="kpiCanvas" width="240" height="260"></canvas>
+        </div>
+        <div class="geo-info">
+          <h3>King pin inclination (KPI)</h3>
+          <p>KPI is the inward tilt of the steering axis when viewed from the front. It works together with camber to reduce the scrub radius — the distance between where the steering axis meets the road and the tyre contact patch.</p>
+          <div class="geo-slider-wrap">
+            <div class="geo-slider-label">KPI angle <span id="kpiVal">7.0°</span></div>
+            <input type="range" min="0" max="15" value="7" step="0.5" id="kpiSlider" oninput="updateKPI(this.value)">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-top:2px;"><span>0°</span><span>7-9° Typical</span><span>15°</span></div>
+          </div>
+          <div class="geo-effects" id="kpiEffects">
+            <div class="effect-pill effect-good">Moderate scrub radius</div>
+            <div class="effect-pill effect-good">Good stability and steering feel</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="card" style="margin-top:1rem;background:#0f172a;border-color:#334155;">
+      <p style="font-size:12px;color:#94a3b8;"><span style="color:#fbbf24;font-weight:700;">Activity:</span> Try sliding each angle to an extreme and back. For each one, write down one effect on handling and one effect on tyre wear in your notes or on your worksheet.</p>
+    </div>
+  </div>
+
+  <!-- ── 3. ALIGNMENT SPECS ── -->
+  <div class="section" id="section-specs">
+    <p class="section-title">Alignment specifications</p>
+    <p class="section-intro">Study this table of typical alignment specifications for common vehicles. Then answer the questions below — use the table to help you.</p>
+    <div class="card" style="overflow-x:auto;">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Vehicle</th>
+            <th>Front Camber</th>
+            <th>Front Castor</th>
+            <th>Front Toe (total)</th>
+            <th>Rear Camber</th>
+            <th>Rear Toe (total)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Ford Focus (Mk3)</strong></td><td>–0.75° ± 0.5°</td><td>+3.2° ± 0.75°</td><td>0° ± 0.2°</td><td>–1.3° ± 0.5°</td><td>+0.3° ± 0.2°</td></tr>
+          <tr><td><strong>VW Golf (Mk7)</strong></td><td>–0.33° ± 0.5°</td><td>+5.7° ± 0.5°</td><td>+0.2° ± 0.2°</td><td>–1.75° ± 0.33°</td><td>+0.5° ± 0.17°</td></tr>
+          <tr><td><strong>BMW 3 Series (F30)</strong></td><td>–0.2° ± 0.3°</td><td>+6.5° ± 0.5°</td><td>+0.12° ± 0.1°</td><td>–2.0° ± 0.3°</td><td>+0.3° ± 0.1°</td></tr>
+          <tr><td><strong>Toyota Yaris (Mk3)</strong></td><td>0° ± 0.75°</td><td>+2.5° ± 0.75°</td><td>0° ± 0.2°</td><td>–1.0° ± 0.5°</td><td>+0.2° ± 0.2°</td></tr>
+          <tr><td><strong>Vauxhall Astra (J)</strong></td><td>–0.5° ± 0.5°</td><td>+4.0° ± 0.5°</td><td>0° ± 0.15°</td><td>–1.5° ± 0.5°</td><td>+0.4° ± 0.2°</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card" style="margin-top:0.5rem;">
+      <p style="font-size:12px;color:#fbbf24;font-weight:700;margin-bottom:8px;">Read the table and answer these questions:</p>
+      <div id="specQuiz"></div>
+      <div class="btn-row" style="margin-top:8px;">
+        <span class="score-txt" id="specScore"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── 4. FAULT FINDER ── -->
+  <div class="section" id="section-faults">
+    <p class="section-title">Fault finder</p>
+    <p class="section-intro">A customer brings their vehicle in with a complaint. Read each scenario and select the most likely alignment-related cause. Use your knowledge organiser if needed.</p>
+    <div id="faultContainer"></div>
+    <div style="margin-top:0.5rem;"><span class="score-txt" id="faultScore"></span></div>
+  </div>
+
+  <!-- ── 5. QUIZ ── -->
+  <div class="section" id="section-quiz">
+    <p class="section-title">Knowledge check</p>
+    <p class="section-intro">Answer all 10 questions. Select the best answer — you'll receive instant feedback for each one.</p>
+    <div class="prog-wrap">
+      <span class="prog-score" id="quizScoreDisplay">0 / 10</span>
+      <div class="prog-track"><div class="prog-fill" id="quizProgressBar" style="width:0%;"></div></div>
+    </div>
+    <div id="quizContainer"></div>
+  </div>
+
+  <!-- ── 6. REFLECT ── -->
+  <div class="section" id="section-reflect">
+    <p class="section-title">Reflect on your learning</p>
+    <p class="section-intro">Complete these questions to consolidate what you have learnt today. There are no right or wrong answers.</p>
+    <div class="card">
+      <div class="ref-list">
+        <div><div class="ref-q">1. In your own words, explain what camber is and describe one situation where incorrect camber would be noticeable.</div><textarea class="ref-area" id="r1" placeholder="Write your answer here..."></textarea></div>
+        <div><div class="ref-q">2. A vehicle is brought in with feathering (saw-tooth) wear across the front tyres. What alignment angle would you check first, and why?</div><textarea class="ref-area" id="r2" placeholder="Write your answer here..."></textarea></div>
+        <div><div class="ref-q">3. Why is it important to check wheel alignment after a vehicle has been in a collision, even if the wheels look straight?</div><textarea class="ref-area" id="r3" placeholder="Write your answer here..."></textarea></div>
+        <div><div class="ref-q">4. What is the difference between toe and camber? Use your own words.</div><textarea class="ref-area" id="r4" placeholder="Write your answer here..."></textarea></div>
+        <div><div class="ref-q">5. Name two events or situations that should trigger a wheel alignment check, and explain why each one matters.</div><textarea class="ref-area" id="r5" placeholder="Write your answer here..."></textarea></div>
+      </div>
+      <div class="btn-row" style="margin-top:1.25rem;">
+        <button class="btn btn-gold" onclick="saveReflect()">Save &amp; view my summary</button>
+        <span id="savedMsg" style="display:none;font-size:12px;color:#6ee7b7;font-weight:700;">Saved!</span>
+      </div>
+    </div>
+    <div id="finalSummary" style="display:none;margin-top:1.5rem;">
+      <p class="section-title">Your session summary</p>
+      <div class="sum-grid">
+        <div class="sum-card"><div class="sum-val" id="sumQuiz">—</div><div class="sum-label">Quiz score</div></div>
+        <div class="sum-card"><div class="sum-val" id="sumFault">—</div><div class="sum-label">Fault finder score</div></div>
+        <div class="sum-card"><div class="sum-val" id="sumSpec">—</div><div class="sum-label">Specs score</div></div>
+      </div>
+      <div class="sum-msg" id="sumFeedback"></div>
+    </div>
+  </div>
+
+</div><!-- end .app -->
+
+<script>
+// ── State
+var S = { quizScore:0, faultScore:0, specScore:0 };
+
+function showSection(id){
+  document.querySelectorAll('.section').forEach(function(s){s.classList.remove('active');});
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('section-'+id).classList.add('active');
+  var map={knowledge:0,explorer:1,specs:2,faults:3,quiz:4,reflect:5};
+  document.querySelectorAll('.nav-btn')[map[id]].classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── GEOMETRY EXPLORER ────────────────────────────────────────────────────────
+
+function switchGeo(name){
+  document.querySelectorAll('.geo-tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.geo-panel').forEach(function(p){p.classList.remove('active');});
+  event.target.classList.add('active');
+  document.getElementById('geo-'+name).classList.add('active');
+  if(name==='camber') updateCamber(document.getElementById('camberSlider').value);
+  if(name==='castor') updateCastor(document.getElementById('castorSlider').value);
+  if(name==='toe')    updateToe(document.getElementById('toeSlider').value);
+  if(name==='kpi')    updateKPI(document.getElementById('kpiSlider').value);
+}
+
+// Camber canvas
+function drawCamber(deg){
+  var c=document.getElementById('camberCanvas');
+  var ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  var cx=120,groundY=220,tyreH=120,tyreW=34;
+  var rad=deg*Math.PI/180;
+
+  // Road
+  ctx.fillStyle='#1e293b';
+  ctx.fillRect(0,groundY,c.width,c.height-groundY);
+  ctx.strokeStyle='#334155';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,groundY);ctx.lineTo(c.width,groundY);ctx.stroke();
+
+  // Vertical reference (dashed)
+  ctx.strokeStyle='#334155';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(cx,40);ctx.lineTo(cx,groundY);ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.save();
+  ctx.translate(cx, groundY);
+  ctx.rotate(rad);
+
+  // Tyre
+  ctx.fillStyle='#334155';
+  ctx.beginPath();
+  ctx.roundRect(-tyreW/2,-tyreH,tyreW,tyreH,4);
+  ctx.fill();
+  ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;ctx.stroke();
+
+  // Tread highlight
+  ctx.fillStyle='#475569';
+  ctx.fillRect(-tyreW/2,-tyreH,6,tyreH);
+  ctx.fillRect(tyreW/2-6,-tyreH,6,tyreH);
+
+  // Rim
+  ctx.fillStyle='#94a3b8';
+  ctx.beginPath();
+  ctx.roundRect(-tyreW/2+6,-tyreH+8,tyreW-12,tyreH-16,3);
+  ctx.fill();
+  ctx.fillStyle='#475569';
+  ctx.beginPath();ctx.arc(0,-tyreH/2,10,0,Math.PI*2);ctx.fill();
+
+  ctx.restore();
+
+  // Angle label
+  ctx.fillStyle=Math.abs(deg)>3?'#ef4444':Math.abs(deg)>1?'#eab308':'#10b981';
+  ctx.font='bold 13px Segoe UI,sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText(parseFloat(deg).toFixed(1)+'°',cx,groundY+22);
+  ctx.fillStyle='#64748b';ctx.font='10px Segoe UI,sans-serif';
+  ctx.fillText(deg>0?'Positive (leans out)':deg<0?'Negative (leans in)':'Zero (vertical)',cx,groundY+36);
+
+  // Angle arc
+  if(Math.abs(deg)>0.3){
+    ctx.strokeStyle='#eab308';ctx.lineWidth=1.5;
+    ctx.beginPath();
+    ctx.arc(cx,groundY,40,-Math.PI/2,-Math.PI/2+rad,rad<0);
+    ctx.stroke();
+  }
+}
+
+function updateCamber(v){
+  v=parseFloat(v);
+  document.getElementById('camberVal').textContent=v.toFixed(1)+'°';
+  drawCamber(v);
+  var eff=document.getElementById('camberEffects');
+  if(v<-3){eff.innerHTML='<div class="effect-pill effect-bad">Severe inner edge tyre wear</div><div class="effect-pill effect-bad">Vehicle pulls to one side</div><div class="effect-pill effect-bad">Poor cornering stability</div>';}
+  else if(v<-1){eff.innerHTML='<div class="effect-pill effect-warn">Inner edge wear developing</div><div class="effect-pill effect-good">Improved cornering grip (racing use)</div>';}
+  else if(v<0){eff.innerHTML='<div class="effect-pill effect-good">Slight negative — normal for many cars</div><div class="effect-pill effect-good">Good cornering grip</div>';}
+  else if(v===0){eff.innerHTML='<div class="effect-pill effect-good">Even tyre wear across full tread</div><div class="effect-pill effect-good">Stable straight-line handling</div>';}
+  else if(v<2){eff.innerHTML='<div class="effect-pill effect-warn">Slight outer edge wear developing</div><div class="effect-pill effect-warn">Reduced cornering grip</div>';}
+  else{eff.innerHTML='<div class="effect-pill effect-bad">Severe outer edge tyre wear</div><div class="effect-pill effect-bad">Poor cornering stability</div><div class="effect-pill effect-bad">Likely MOT advisory or fail</div>';}
+}
+
+// Castor canvas
+function drawCastor(deg){
+  var c=document.getElementById('castorCanvas');
+  var ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  var cx=120,groundY=220;
+  var rad=deg*Math.PI/180;
+
+  ctx.fillStyle='#1e293b';ctx.fillRect(0,groundY,c.width,c.height-groundY);
+  ctx.strokeStyle='#334155';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,groundY);ctx.lineTo(c.width,groundY);ctx.stroke();
+
+  // Steering axis (tilted)
+  var axisLen=160;
+  var topX=cx-Math.sin(rad)*axisLen*0.4;
+  var topY=groundY-Math.cos(rad)*axisLen*0.4;
+  var botX=cx+Math.sin(rad)*axisLen*0.6;
+  var botY=groundY-Math.cos(rad)*axisLen*0.6+axisLen*0.6;
+  // clamp botY to groundY
+  botY=Math.min(botY,groundY);
+
+  // Vertical ref
+  ctx.strokeStyle='#334155';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(cx,50);ctx.lineTo(cx,groundY);ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Axis
+  ctx.strokeStyle='#eab308';ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(topX,topY);ctx.lineTo(cx,groundY);ctx.stroke();
+
+  // Wheel (side view — ellipse)
+  ctx.save();ctx.translate(cx,groundY-55);
+  ctx.fillStyle='#334155';
+  ctx.beginPath();ctx.ellipse(0,0,18,55,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#94a3b8';
+  ctx.beginPath();ctx.ellipse(0,0,10,42,0,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+
+  // Angle arc
+  ctx.strokeStyle='#eab308';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(cx,groundY,36,-Math.PI/2,-Math.PI/2+rad,rad<0);ctx.stroke();
+
+  ctx.fillStyle=deg<0?'#ef4444':deg<2?'#94a3b8':'#10b981';
+  ctx.font='bold 13px Segoe UI,sans-serif';ctx.textAlign='center';
+  ctx.fillText(parseFloat(deg).toFixed(1)+'°',cx,groundY+22);
+  ctx.fillStyle='#64748b';ctx.font='10px Segoe UI,sans-serif';
+  ctx.fillText(deg>0?'Positive castor':deg<0?'Negative castor':'Zero castor',cx,groundY+36);
+}
+
+function updateCastor(v){
+  v=parseFloat(v);
+  document.getElementById('castorVal').textContent=v.toFixed(1)+'°';
+  drawCastor(v);
+  var eff=document.getElementById('castorEffects');
+  if(v<0){eff.innerHTML='<div class="effect-pill effect-bad">Negative castor — very unstable</div><div class="effect-pill effect-bad">No self-centring — dangerous</div>';}
+  else if(v<1.5){eff.innerHTML='<div class="effect-pill effect-warn">Low castor — poor stability</div><div class="effect-pill effect-warn">Weak self-centring effect</div>';}
+  else if(v<=5){eff.innerHTML='<div class="effect-pill effect-good">Good straight-line stability</div><div class="effect-pill effect-good">Steering self-centres after corners</div>';}
+  else{eff.innerHTML='<div class="effect-pill effect-warn">High castor — heavy steering</div><div class="effect-pill effect-warn">Strong self-centring (can be tiring)</div><div class="effect-pill effect-warn">Check for side-to-side difference</div>';}
+}
+
+// Toe canvas
+function drawToe(deg){
+  var c=document.getElementById('toeCanvas');
+  var ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  var W=c.width,H=c.height;
+
+  ctx.fillStyle='#0f172a';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#1e293b';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();
+  ctx.setLineDash([]);
+
+  var rad=deg*Math.PI/180;
+  var tyreW=28,tyreH=80;
+
+  function drawTyre(cx,cy,angle){
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(angle);
+    ctx.fillStyle='#334155';
+    ctx.beginPath();ctx.roundRect(-tyreW/2,-tyreH/2,tyreW,tyreH,4);ctx.fill();
+    ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;ctx.stroke();
+    ctx.fillStyle='#475569';ctx.fillRect(-tyreW/2,-tyreH/2,5,tyreH);ctx.fillRect(tyreW/2-5,-tyreH/2,5,tyreH);
+    ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.roundRect(-tyreW/2+5,-tyreH/2+6,tyreW-10,tyreH-12,3);ctx.fill();
+    // Arrow for direction
+    ctx.fillStyle='#eab308';ctx.beginPath();
+    ctx.moveTo(0,-tyreH/2-8);ctx.lineTo(-6,-tyreH/2+2);ctx.lineTo(6,-tyreH/2+2);ctx.closePath();ctx.fill();
+    ctx.restore();
+  }
+
+  drawTyre(68, H/2, -rad);   // Left wheel — inward toe = negative angle visually
+  drawTyre(172, H/2, rad);   // Right wheel
+
+  // Label
+  ctx.fillStyle=Math.abs(deg)>2.5?'#ef4444':Math.abs(deg)>1?'#eab308':'#10b981';
+  ctx.font='bold 12px Segoe UI,sans-serif';ctx.textAlign='center';
+  ctx.fillText(parseFloat(deg).toFixed(1)+'°',W/2,H-16);
+  ctx.fillStyle='#64748b';ctx.font='10px Segoe UI,sans-serif';
+  ctx.fillText(deg>0?'Toe-in':deg<0?'Toe-out':'Zero toe',W/2,H-4);
+
+  ctx.fillStyle='#475569';ctx.font='10px Segoe UI,sans-serif';ctx.textAlign='center';
+  ctx.fillText('Front of vehicle',W/2,18);
+  ctx.beginPath();ctx.moveTo(W/2,22);ctx.lineTo(W/2-8,30);ctx.lineTo(W/2+8,30);ctx.closePath();ctx.fillStyle='#475569';ctx.fill();
+}
+
+function updateToe(v){
+  v=parseFloat(v);
+  document.getElementById('toeVal').textContent=v.toFixed(1)+'°';
+  drawToe(v);
+  var eff=document.getElementById('toeEffects');
+  if(v<-2){eff.innerHTML='<div class="effect-pill effect-bad">Severe feathering tyre wear</div><div class="effect-pill effect-bad">Vehicle darts and wanders</div><div class="effect-pill effect-bad">Tyre squeal on corners</div>';}
+  else if(v<-0.5){eff.innerHTML='<div class="effect-pill effect-warn">Toe-out — feathering wear risk</div><div class="effect-pill effect-warn">Some instability on straights</div>';}
+  else if(v<0.5){eff.innerHTML='<div class="effect-pill effect-good">Even tyre wear</div><div class="effect-pill effect-good">Predictable straight-line tracking</div>';}
+  else if(v<2){eff.innerHTML='<div class="effect-pill effect-warn">Toe-in — feathering wear risk</div><div class="effect-pill effect-warn">Slightly heavy on straights</div>';}
+  else{eff.innerHTML='<div class="effect-pill effect-bad">Severe feathering wear</div><div class="effect-pill effect-bad">Very heavy straight-line resistance</div><div class="effect-pill effect-bad">Rapid tyre destruction</div>';}
+}
+
+// KPI canvas
+function drawKPI(deg){
+  var c=document.getElementById('kpiCanvas');
+  var ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  var cx=120,groundY=220;
+  var rad=deg*Math.PI/180;
+
+  ctx.fillStyle='#1e293b';ctx.fillRect(0,groundY,c.width,c.height-groundY);
+  ctx.strokeStyle='#334155';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(0,groundY);ctx.lineTo(c.width,groundY);ctx.stroke();
+
+  // Tyre (front view)
+  ctx.fillStyle='#334155';
+  ctx.beginPath();ctx.roundRect(cx-17,groundY-110,34,110,4);ctx.fill();
+  ctx.strokeStyle='#64748b';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#475569';ctx.fillRect(cx-17,groundY-110,5,110);ctx.fillRect(cx+12,groundY-110,5,110);
+  ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.roundRect(cx-12,groundY-102,24,94,3);ctx.fill();
+
+  // Vertical ref
+  ctx.strokeStyle='#334155';ctx.lineWidth=1;ctx.setLineDash([4,4]);
+  ctx.beginPath();ctx.moveTo(cx,50);ctx.lineTo(cx,groundY);ctx.stroke();ctx.setLineDash([]);
+
+  // KPI axis (tilts inward from top)
+  var topX=cx+Math.sin(rad)*80;
+  var topY=groundY-Math.cos(rad)*80;
+  var botX=cx-Math.sin(rad)*30;
+  var botY=groundY-Math.cos(rad)*0;
+  ctx.strokeStyle='#f59e0b';ctx.lineWidth=3;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(topX,topY);ctx.lineTo(botX,groundY);ctx.stroke();
+
+  // Scrub radius indicator
+  var scrubX=cx+30-deg*2;
+  ctx.strokeStyle='#ef4444';ctx.lineWidth=2;ctx.setLineDash([3,3]);
+  ctx.beginPath();ctx.moveTo(botX,groundY);ctx.lineTo(cx,groundY);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='#ef4444';ctx.font='9px Segoe UI,sans-serif';ctx.textAlign='center';
+  if(botX<cx-2) ctx.fillText('scrub radius',cx-8,groundY+14);
+
+  ctx.strokeStyle='#eab308';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(cx,groundY,36,-Math.PI/2,-Math.PI/2+rad,true);ctx.stroke();
+
+  ctx.fillStyle='#10b981';ctx.font='bold 13px Segoe UI,sans-serif';ctx.textAlign='center';
+  ctx.fillText(parseFloat(deg).toFixed(1)+'°',cx,groundY+22);
+  ctx.fillStyle='#64748b';ctx.font='10px Segoe UI,sans-serif';
+  ctx.fillText(deg<4?'Low KPI':deg<10?'Typical KPI':'High KPI',cx,groundY+36);
+}
+
+function updateKPI(v){
+  v=parseFloat(v);
+  document.getElementById('kpiVal').textContent=v.toFixed(1)+'°';
+  drawKPI(v);
+  var eff=document.getElementById('kpiEffects');
+  if(v<3){eff.innerHTML='<div class="effect-pill effect-bad">Very large scrub radius</div><div class="effect-pill effect-bad">Poor braking stability</div><div class="effect-pill effect-bad">Possible steering kick-back</div>';}
+  else if(v<6){eff.innerHTML='<div class="effect-pill effect-warn">Larger scrub radius</div><div class="effect-pill effect-warn">Some braking instability</div>';}
+  else if(v<=10){eff.innerHTML='<div class="effect-pill effect-good">Moderate scrub radius</div><div class="effect-pill effect-good">Good stability and steering feel</div>';}
+  else{eff.innerHTML='<div class="effect-pill effect-warn">Small scrub radius — good stability</div><div class="effect-pill effect-warn">Can feel light / less feedback</div>';}
+}
+
+// Init canvases
+window.addEventListener('load',function(){
+  updateCamber(0);updateCastor(3);updateToe(0);updateKPI(7);
+});
+
+// ── SPEC QUIZ ────────────────────────────────────────────────────────────────
+var specQs=[
+  {q:'Which vehicle in the table has the highest front castor angle?',opts:['Ford Focus (Mk3)','VW Golf (Mk7)','BMW 3 Series (F30)','Toyota Yaris (Mk3)'],ans:2,exp:'The BMW 3 Series (F30) has the highest front castor at +6.5°, typical for a rear-wheel drive performance car.'},
+  {q:'Looking at the table, what is the front toe specification for the Vauxhall Astra (J)?',opts:['0° ± 0.5°','0° ± 0.15°','+0.2° ± 0.2°','+0.5° ± 0.2°'],ans:1,exp:'The Vauxhall Astra (J) front toe is 0° ± 0.15° — a very tight tolerance to minimise tyre wear.'},
+  {q:'All five vehicles in the table have negative rear camber. Why is this typical for modern cars?',opts:['To increase ground clearance','To improve cornering grip as the suspension compresses','To reduce drag','To improve fuel economy'],ans:1,exp:'Negative rear camber keeps the tyre contact patch flatter to the road during cornering, improving grip.'},
+  {q:'A Ford Focus (Mk3) is measured with a front camber of –1.5°. Is this within specification?',opts:['Yes, it is within the ±0.5° tolerance','No, it is outside the –0.75° ± 0.5° specification','Yes, negative camber is always acceptable','Cannot tell from this table'],ans:1,exp:'Spec is –0.75° ± 0.5°, meaning acceptable range is –0.25° to –1.25°. A reading of –1.5° is outside this range.'},
+];
+
+var specAnswers=new Array(specQs.length).fill(null);var specOk=0;
+
+function initSpecQuiz(){
+  var c=document.getElementById('specQuiz');c.innerHTML='';
+  specQs.forEach(function(item,qi){
+    var div=document.createElement('div');div.style.marginBottom='12px';
+    var opts=item.opts.map(function(o,oi){
+      return '<button class="fault-opt" id="sq'+qi+'o'+oi+'" onclick="answerSpec('+qi+','+oi+')">'+o+'</button>';
+    }).join('');
+    div.innerHTML='<div style="font-size:12px;font-weight:600;color:#fbbf24;margin-bottom:6px;">'+(qi+1)+'. '+item.q+'</div><div class="fault-opts">'+opts+'</div><div id="sq-fb-'+qi+'" class="fault-fb"></div>';
+    c.appendChild(div);
+  });
+}
+
+function answerSpec(qi,oi){
+  if(specAnswers[qi]!==null) return;
+  specAnswers[qi]=oi;
+  var item=specQs[qi];var ok=(oi===item.ans);if(ok)specOk++;
+  for(var i=0;i<item.opts.length;i++){
+    var btn=document.getElementById('sq'+qi+'o'+i);btn.disabled=true;
+    if(i===item.ans)btn.classList.add('correct');
+    else if(i===oi&&!ok)btn.classList.add('wrong');
+  }
+  var fb=document.getElementById('sq-fb-'+qi);
+  fb.className='fault-fb show '+(ok?'good':'bad');
+  fb.textContent=(ok?'Correct. ':'Not quite. ')+item.exp;
+  S.specScore=specOk;
+  var done=specAnswers.filter(function(a){return a!==null;}).length;
+  document.getElementById('specScore').textContent='Score: '+specOk+' / '+done+' correct';
+}
+
+// ── FAULT FINDER ─────────────────────────────────────────────────────────────
+var faultData=[
+  {scenario:'A customer reports that the inner edges of both front tyres are wearing rapidly, but the outer edges look fine. They have only covered 8,000 miles on a new set of tyres.',opts:['Incorrect toe setting (toe-out)','Excessive negative camber on the front axle','Under-inflated tyres','Worn shock absorbers'],ans:1,exp:'Inner-edge-only wear on both fronts is a classic sign of excessive negative camber, which loads the inner edge of the tyre.'},
+  {scenario:'After a vehicle has been in a pothole at speed, the driver notices it consistently pulls to the right. All four tyre pressures are equal.',opts:['Worn brake pads on the right','Unequal castor angle side to side — the left has more positive castor than the right','Incorrect rear toe','Low power steering fluid'],ans:1,exp:'Unequal castor side to side creates a pull toward the side with less positive castor. Impact damage can knock a wheel out of spec.'},
+  {scenario:'The front tyres show a feathering (saw-tooth) wear pattern when you run your hand across the tread from side to side. This is present on both front tyres.',opts:['Over-inflation causing centre wear','Camber out of specification','Toe incorrectly set — tyres are scrubbing sideways as they roll','Worn wheel bearings'],ans:2,exp:'Feathering is caused by the tyre scrubbing sideways as it rolls — a classic sign of incorrect toe. The saw-tooth is caused by the contact patch trying to go straight while the tyre is angled.'},
+  {scenario:'A customer says their steering feels very heavy at low speed and the car seems to self-centre very aggressively after corners, almost pulling the wheel from their hands.',opts:['Excessive positive castor angle','Insufficient front toe','Negative camber out of spec','Seized brake caliper'],ans:0,exp:'Very high positive castor creates a strong self-centring torque and can make steering feel heavy, especially at low speeds.'},
+  {scenario:'A technician carries out a four-wheel alignment check after a customer complains the steering wheel is off-centre at straight-ahead, even though the vehicle tracks straight.',opts:['Incorrect front camber','Rear thrust angle — the rear axle is not square to the vehicle centreline','Incorrect front castor','Worn track rod ends'],ans:1,exp:'An off-centre steering wheel with straight tracking is typically caused by rear thrust angle — the rear axle pushes the car at a slight angle, so the front wheels are steered slightly to compensate.'},
+  {scenario:'A vehicle comes in with rapid tyre wear on the outer edges of both front tyres. The customer fitted a suspension lowering kit 3 months ago.',opts:['Under-inflated tyres','Excessive negative camber from the lowering kit affecting the geometry','Incorrect toe-in','Worn steering rack'],ans:1,exp:'Lowering a vehicle changes the camber angle — without adjustable camber components, it often goes excessively negative, causing inner wear. But outer wear after lowering points more to positive camber or overinflation — in practice, lowering kits should always include an alignment check.'},
+];
+
+var faultAnswers=new Array(faultData.length).fill(null);var faultOk=0;
+
+function initFaults(){
+  var c=document.getElementById('faultContainer');c.innerHTML='';
+  faultData.forEach(function(item,fi){
+    var card=document.createElement('div');card.className='fault-card';
+    var opts=item.opts.map(function(o,oi){
+      return '<button class="fault-opt" id="fo'+fi+'o'+oi+'" onclick="answerFault('+fi+','+oi+')">'+o+'</button>';
+    }).join('');
+    card.innerHTML='<div class="fault-scenario">Scenario '+(fi+1)+': '+item.scenario+'</div><div class="fault-opts">'+opts+'</div><div id="fo-fb-'+fi+'" class="fault-fb"></div>';
+    c.appendChild(card);
+  });
+}
+
+function answerFault(fi,oi){
+  if(faultAnswers[fi]!==null) return;
+  faultAnswers[fi]=oi;
+  var item=faultData[fi];var ok=(oi===item.ans);if(ok)faultOk++;
+  for(var i=0;i<item.opts.length;i++){
+    var btn=document.getElementById('fo'+fi+'o'+i);btn.disabled=true;
+    if(i===item.ans)btn.classList.add('correct');
+    else if(i===oi&&!ok)btn.classList.add('wrong');
+  }
+  var fb=document.getElementById('fo-fb-'+fi);
+  fb.className='fault-fb show '+(ok?'good':'bad');
+  fb.textContent=(ok?'Correct. ':'Not quite. ')+item.exp;
+  S.faultScore=faultOk;
+  var done=faultAnswers.filter(function(a){return a!==null;}).length;
+  document.getElementById('faultScore').textContent='Score: '+faultOk+' / '+done+' correct';
+}
+
+// ── QUIZ ─────────────────────────────────────────────────────────────────────
+var quizData=[
+  {q:'What does "negative camber" mean?',opts:['The top of the tyre leans inward toward the vehicle','The top of the tyre leans outward away from the vehicle','The front edges of the tyres point toward each other','The steering axis tilts rearward'],ans:0,exp:'Negative camber = top of the tyre leans inward. Common on performance cars to improve cornering grip.'},
+  {q:'A vehicle has a castor angle of –1°. What is the most likely handling symptom?',opts:['Very strong self-centring — steering pulls back sharply','Poor straight-line stability — steering wanders and feels nervous','Excessive inner tyre wear','Feathering wear on both front tyres'],ans:1,exp:'Negative castor provides no self-centring effect and makes the vehicle feel unstable and nervous on straight roads.'},
+  {q:'Which tyre wear pattern is typically caused by incorrect toe?',opts:['Centre wear','Both edge wear (inner and outer)','Feathering (saw-tooth) across the tread','Cupping or scalloping'],ans:2,exp:'Feathering is the classic sign of toe misalignment. The tyre scrubs sideways as it rolls, creating a saw-tooth pattern across the tread face.'},
+  {q:'What is the purpose of king pin inclination (KPI)?',opts:['To increase ground clearance','To reduce scrub radius and improve braking stability','To adjust the toe setting','To prevent positive camber'],ans:1,exp:'KPI reduces the scrub radius by tilting the steering axis inward. A small scrub radius improves braking stability and reduces steering kick-back.'},
+  {q:'A thrust angle of more than a few tenths of a degree from zero typically causes:',opts:['Rapid brake disc wear','The steering wheel to sit off-centre when travelling straight','Excessive positive camber','Loud tyre noise'],ans:1,exp:'Rear thrust angle pushes the vehicle slightly sideways. The driver unconsciously corrects with the front wheels, leaving the steering wheel off-centre.'},
+  {q:'Which of the following would require a four-wheel alignment check after the work is done?',opts:['Replacing the engine air filter','Replacing front brake pads','Replacing a front lower suspension arm','Replacing the alternator'],ans:2,exp:'Any suspension component replacement can alter geometry. A front lower arm directly affects camber and castor, so alignment must be checked afterwards.'},
+  {q:'Excessive positive camber on the front axle would cause tyre wear on which part of the tread?',opts:['Inner edge only','Outer edge only','Both edges equally','Centre only'],ans:1,exp:'Positive camber tips the top of the tyre outward, loading the outer edge of the tread and causing outer edge wear.'},
+  {q:'A customer\'s vehicle pulls to the left during straight-ahead driving. Tyre pressures are equal. What is the most likely geometry-related cause?',opts:['Toe-out on both wheels','Unequal castor angle — more positive on the right than the left','Excessive rear camber','Incorrect KPI'],ans:1,exp:'Unequal castor causes a pull toward the side with less positive castor. Here, more castor on the right pulls left.'},
+  {q:'What is "setback" in wheel alignment?',opts:['When both front wheels have excessive toe-in','When one wheel on an axle is positioned further rearward than the other','When the vehicle rides lower on one side','When rear camber is more negative than front'],ans:1,exp:'Setback means one wheel is further back than the other on the same axle. It can indicate accident damage to the subframe or chassis.'},
+  {q:'When should a wheel alignment check be carried out? Select the most complete answer.',opts:['Only when new tyres are fitted','Only when the driver notices a handling problem','After fitting new tyres, after accident damage, after suspension work, or when abnormal tyre wear is noticed','Only after suspension work'],ans:2,exp:'Alignment should be checked after any of these events — not just one. A proactive approach saves tyre wear and prevents safety issues.'},
+];
+
+var quizAnswers=new Array(quizData.length).fill(null);var quizOk=0;
+
+function initQuiz(){
+  var c=document.getElementById('quizContainer');c.innerHTML='';
+  quizData.forEach(function(item,qi){
+    var card=document.createElement('div');card.className='q-card';
+    var opts=item.opts.map(function(o,oi){return '<button class="q-opt" id="q'+qi+'o'+oi+'" onclick="answerQuiz('+qi+','+oi+')">'+o+'</button>';}).join('');
+    card.innerHTML='<div class="q-num">Question '+(qi+1)+' of 10</div><div class="q-text">'+item.q+'</div><div class="q-opts">'+opts+'</div><div id="q-fb-'+qi+'" class="q-fb"></div>';
+    c.appendChild(card);
+  });
+}
+
+function answerQuiz(qi,oi){
+  if(quizAnswers[qi]!==null) return;
+  quizAnswers[qi]=oi;
+  var item=quizData[qi];var ok=(oi===item.ans);if(ok)quizOk++;
+  for(var i=0;i<item.opts.length;i++){
+    var btn=document.getElementById('q'+qi+'o'+i);btn.disabled=true;
+    if(i===item.ans)btn.classList.add('correct');
+    else if(i===oi&&!ok)btn.classList.add('wrong');
+  }
+  var fb=document.getElementById('q-fb-'+qi);
+  fb.className='q-fb show '+(ok?'good':'bad');
+  fb.textContent=(ok?'Correct. ':'Not quite. ')+item.exp;
+  S.quizScore=quizOk;
+  var done=quizAnswers.filter(function(a){return a!==null;}).length;
+  document.getElementById('quizScoreDisplay').textContent=quizOk+' / '+done;
+  document.getElementById('quizProgressBar').style.width=Math.round((done/10)*100)+'%';
+}
+
+function saveReflect(){
+  document.getElementById('savedMsg').style.display='inline';
+  setTimeout(function(){document.getElementById('savedMsg').style.display='none';},2500);
+  document.getElementById('finalSummary').style.display='block';
+  document.getElementById('sumQuiz').textContent=S.quizScore+'/10';
+  document.getElementById('sumFault').textContent=S.faultScore+'/6';
+  document.getElementById('sumSpec').textContent=S.specScore+'/4';
+  var total=S.quizScore+S.faultScore+S.specScore;
+  var max=20;var pct=Math.round((total/max)*100);
+  var msg=pct>=80?'Outstanding. You have a strong grasp of wheel alignment and geometry — this will serve you well in the workshop.':pct>=60?'Good effort. Revisit the geometry explorer and fault finder for any areas you found tricky.':'Keep going. Spend more time with the knowledge organiser and have another go at the activities.';
+  document.getElementById('sumFeedback').textContent='Overall: '+total+' / '+max+' ('+pct+'%). '+msg;
+  document.getElementById('finalSummary').scrollIntoView({behavior:'smooth'});
+}
+
+initSpecQuiz();initFaults();initQuiz();
+</script>
+</body>
+</html>
